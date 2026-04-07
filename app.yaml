@@ -1,0 +1,20 @@
+# Cloud Run deployment configuration
+# Deploy with: gcloud run deploy --source .
+
+runtime: python311
+entrypoint: python -m uvicorn main:app --host 0.0.0.0 --port $PORT
+
+env_variables:
+  PYTHONUNBUFFERED: "1"
+
+# Resources
+resources:
+  cpu: 1
+  memory: 512Mi
+
+# Scaling
+min_instances: 0
+max_instances: 10
+
+# Timeout
+timeout: 300s

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Day Planner - AI-Powered Multi-Agent System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin: 5px;
+        }
+
+        .input-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .input-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .examples {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .examples h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .examples ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .examples li {
+            padding: 5px 0;
+            color: #666;
+        }
+
+        .examples li:before {
+            content: "💡 ";
+            margin-right: 5px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .results {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3em;
+        }
+
+        .task-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+        }
+
+        .task-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            color: #666;
+            flex-wrap: wrap;
+        }
+
+        .task-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .priority-high {
+            border-left-color: #e74c3c;
+        }
+
+        .priority-medium {
+            border-left-color: #f39c12;
+        }
+
+        .priority-low {
+            border-left-color: #3498db;
+        }
+
+        .schedule-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.2s;
+        }
+
+        .schedule-item:hover {
+            transform: translateX(5px);
+        }
+
+        .time-badge {
+            background: #667eea;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .schedule-content {
+            flex: 1;
+        }
+
+        .schedule-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .schedule-duration {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .type-event {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+
+        .type-break {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .type-task {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .notes {
+            grid-column: 1 / -1;
+        }
+
+        .notes-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            white-space: pre-line;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #f5c6cb;
+            margin-bottom: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Smart Day Planner</h1>
+            <p>Intelligent Multi-Agent Planning System</p>
+            <div>
+                <span class="badge">🧠 Context Analysis</span>
+                <span class="badge">📝 Task Generation</span>
+                <span class="badge">📅 Smart Scheduling</span>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <h2>What do you need to plan today?</h2>
+            
+            <div class="examples">
+                <h3>💡 Try these examples:</h3>
+                <ul>
+                    <li>"I have a meeting at 5pm and need to prepare for interview"</li>
+                    <li>"Study for exam tonight and finish project by tomorrow"</li>
+                    <li>"Free after 2pm, need to workout and complete 3 code reviews"</li>
+                    <li>"Prepare presentation by 4pm and attend team standup at 10am"</li>
+                </ul>
+            </div>
+
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="goalInput" 
+                    placeholder="E.g., I have a meeting at 3pm, need to finish report and workout..."
+                    onkeypress="if(event.key === 'Enter') createPlan()"
+                />
+                <button id="planButton" onclick="createPlan()">
+                    Create Plan 🚀
+                </button>
+            </div>
+        </div>
+
+        <div id="loadingDiv" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>🎯 Creating your intelligent plan...</p>
+            <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
+                Analyzing context → Generating tasks → Building schedule
+            </p>
+        </div>
+
+        <div id="errorDiv" style="display: none;"></div>
+
+        <div id="resultsDiv" style="display: none;">
+            <div class="results">
+                <div class="card">
+                    <h2>📋 Tasks</h2>
+                    <div id="tasksContainer"></div>
+                </div>
+
+                <div class="card">
+                    <h2>📅 Schedule</h2>
+                    <div id="scheduleContainer"></div>
+                </div>
+
+                <div class="card notes">
+                    <h2>📝 Plan Summary</h2>
+                    <div id="notesContainer" class="notes-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="emptyState" class="card" style="display: block;">
+            <div class="empty-state">
+                <div class="empty-state-icon">🎯</div>
+                <h3>Ready to plan your day!</h3>
+                <p>Enter your goals above and let our AI agents create an intelligent plan for you.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080';
+
+        async function createPlan() {
+            const goalInput = document.getElementById('goalInput');
+            const goal = goalInput.value.trim();
+
+            if (!goal || goal.length < 5) {
+                alert('Please enter a goal (at least 5 characters)');
+                return;
+            }
+
+            // Hide previous results
+            document.getElementById('resultsDiv').style.display = 'none';
+            document.getElementById('errorDiv').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('loadingDiv').style.display = 'block';
+            document.getElementById('planButton').disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/plan-day`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ goal: goal })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Failed to create plan');
+                }
+
+                displayResults(data);
+
+            } catch (error) {
+                displayError(error.message);
+            } finally {
+                document.getElementById('loadingDiv').style.display = 'none';
+                document.getElementById('planButton').disabled = false;
+            }
+        }
+
+        function displayResults(data) {
+            // Display tasks
+            const tasksContainer = document.getElementById('tasksContainer');
+            if (data.tasks && data.tasks.length > 0) {
+                tasksContainer.innerHTML = data.tasks.map(task => `
+                    <div class="task-item priority-${task.priority}">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-meta">
+                            <span>⏱️ ${task.duration} min</span>
+                            <span>🎯 ${task.priority}</span>
+                            <span>🏷️ ${task.goal_type}</span>
+                            ${task.deadline ? `<span>⏰ ${task.deadline}</span>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                tasksContainer.innerHTML = '<p style="color: #999;">No tasks generated</p>';
+            }
+
+            // Display schedule
+            const scheduleContainer = document.getElementById('scheduleContainer');
+            if (data.schedule && data.schedule.length > 0) {
+                scheduleContainer.innerHTML = data.schedule.map(item => `
+                    <div class="schedule-item type-${item.type}">
+                        <div class="time-badge">
+                            ${item.start_time} - ${item.end_time}
+                        </div>
+                        <div class="schedule-content">
+                            <div class="schedule-title">
+                                ${getTypeIcon(item.type)} ${item.title || 'Task'}
+                            </div>
+                            <div class="schedule-duration">${item.description || ''}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                scheduleContainer.innerHTML = '<p style="color: #999;">No schedule created</p>';
+            }
+
+            // Display notes
+            document.getElementById('notesContainer').textContent = data.notes || 'Plan created successfully!';
+
+            // Show results
+            document.getElementById('resultsDiv').style.display = 'block';
+        }
+
+        function displayError(message) {
+            const errorDiv = document.getElementById('errorDiv');
+            errorDiv.innerHTML = `
+                <div class="error">
+                    <strong>⚠️ Error:</strong><br>
+                    ${message}
+                </div>
+            `;
+            errorDiv.style.display = 'block';
+        }
+
+        function getTypeIcon(type) {
+            const icons = {
+                'task': '✅',
+                'event': '📅',
+                'break': '☕'
+            };
+            return icons[type] || '📌';
+        }
+
+        // Focus input on load
+        window.onload = () => {
+            document.getElementById('goalInput').focus();
+        };
+    </script>
+</body>
+</html>
